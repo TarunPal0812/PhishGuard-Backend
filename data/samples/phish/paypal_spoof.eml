@@ -1,0 +1,14 @@
+From: "PayPal Security" <alerts@paypa1-verify.xyz>
+Reply-To: harvest-creds@gmail.com
+Subject: Urgent: Your account has been limited
+Authentication-Results: mx.company.com; spf=fail; dkim=none; dmarc=fail
+Content-Type: text/plain; charset="utf-8"
+
+Dear Customer,
+
+We detected unauthorized login attempts. Verify your identity within 24 hours
+or your account will be permanently suspended:
+https://paypa1-verify.xyz/auth/login
+
+Thank you,
+PayPal Security Team

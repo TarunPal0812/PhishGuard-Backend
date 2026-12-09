@@ -1,0 +1,12 @@
+From: "GitHub" <noreply@github.com>
+Subject: [GitHub] A new public key was added to your account
+Authentication-Results: mx.company.com; spf=pass; dkim=pass; dmarc=pass
+Content-Type: text/plain; charset="utf-8"
+
+Hi there,
+
+A new SSH public key was recently added to your GitHub account.
+If you did not add this key, review your settings at https://github.com/settings/keys
+
+Thanks,
+The GitHub Team

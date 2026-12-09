@@ -1,0 +1,12 @@
+From: "HR Newsletter" <hr@example.com>
+Subject: Quarterly Benefits Enrollment Reminder
+Authentication-Results: mx.company.com; spf=pass; dkim=pass; dmarc=pass
+Content-Type: text/plain; charset="utf-8"
+
+Hello team,
+
+Open enrollment for Q1 benefits begins next Monday.
+Visit our internal portal for plan comparisons.
+
+Best,
+People Ops

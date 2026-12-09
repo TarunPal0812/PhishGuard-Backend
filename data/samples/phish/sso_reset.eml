@@ -1,0 +1,11 @@
+From: "IT Helpdesk" <support@company-sso-reset.top>
+Subject: Password expires today - Action required
+Authentication-Results: mx.company.com; spf=softfail; dkim=fail; dmarc=fail
+Content-Type: text/html; charset="utf-8"
+
+<html>
+  <body>
+    <p>Your corporate SSO password expires in 2 hours.</p>
+    <p><a href="https://company-sso-reset.top/reset">Reset Password Now</a></p>
+  </body>
+</html>
