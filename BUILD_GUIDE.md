@@ -728,7 +728,10 @@ TOOL_SCHEMAS: list[dict[str, Any]] = [
                         "properties": {
                             "signal": {"type": "string"},
                             "detail": {"type": "string"},
-                            "severity": {"type": "string", "enum": ["info", "low", "medium", "high"]},
+                            "severity": {
+                                "type": "string",
+                                "enum": ["info", "low", "medium", "high"],
+                            },
                         },
                         "required": ["signal", "detail", "severity"],
                     },
@@ -737,7 +740,12 @@ TOOL_SCHEMAS: list[dict[str, Any]] = [
                 "domains_to_block": {"type": "array", "items": {"type": "string"}},
             },
             "required": [
-                "verdict", "risk_score", "confidence", "summary", "evidence", "recommended_action",
+                "verdict",
+                "risk_score",
+                "confidence",
+                "summary",
+                "evidence",
+                "recommended_action",
             ],
         },
     },
@@ -1020,7 +1028,9 @@ async def run_investigation(ctx: dict, report_id: str) -> None:
         async def on_step(kind: str, tool: str | None, inp: dict | None, out: dict | None) -> None:
             nonlocal idx
             session.add(
-                AgentStep(report_id=report.id, idx=idx, kind=kind, tool_name=tool, input=inp, output=out)
+                AgentStep(
+                    report_id=report.id, idx=idx, kind=kind, tool_name=tool, input=inp, output=out
+                )
             )
             idx += 1
             await session.commit()
@@ -1042,10 +1052,15 @@ async def run_investigation(ctx: dict, report_id: str) -> None:
             if result.verdict != "safe":
                 for d in result.domains_to_block[:5]:
                     if d in parsed.domains | {parsed.from_domain}:  # re-validate agent output
-                        session.add(ActionRequest(report_id=report.id, kind="block_domain", target=d))
+                        session.add(
+                            ActionRequest(report_id=report.id, kind="block_domain", target=d)
+                        )
             session.add(
-                AuditLog(action="investigation.completed", report_id=report.id,
-                         meta={"verdict": result.verdict, "steps": idx})
+                AuditLog(
+                    action="investigation.completed",
+                    report_id=report.id,
+                    meta={"verdict": result.verdict, "steps": idx},
+                )
             )
         except Exception as e:
             log.exception("investigation_failed", report_id=report_id)
@@ -1160,7 +1175,9 @@ async def register(body: RegisterIn, session: Session) -> dict:
 
 
 @router.post("/login", response_model=TokenOut)
-async def login(form: Annotated[OAuth2PasswordRequestForm, Depends()], session: Session) -> TokenOut:
+async def login(
+    form: Annotated[OAuth2PasswordRequestForm, Depends()], session: Session
+) -> TokenOut:
     user = await session.scalar(select(User).where(User.email == form.username.lower()))
     ok = verify_password(form.password, user.password_hash if user else _DUMMY)
     if not user or not ok:
@@ -1240,7 +1257,11 @@ async def get_report(report_id: uuid.UUID, user: CurrentUser, session: Session):
 
 @router.post("/{report_id}/actions/{action_id}")
 async def decide_action(
-    report_id: uuid.UUID, action_id: uuid.UUID, body: ActionDecision, admin: AdminUser, session: Session
+    report_id: uuid.UUID,
+    action_id: uuid.UUID,
+    body: ActionDecision,
+    admin: AdminUser,
+    session: Session,
 ) -> dict:
     action = await session.get(ActionRequest, action_id)
     if action is None or action.report_id != report_id:
@@ -1250,8 +1271,12 @@ async def decide_action(
     action.status = ActionStatus.approved if body.approve else ActionStatus.rejected
     action.decided_by, action.decided_at = admin.id, datetime.now(UTC)
     session.add(
-        AuditLog(actor_id=admin.id, action=f"action.{action.status.value}", report_id=report_id,
-                 meta={"kind": action.kind, "target": action.target})
+        AuditLog(
+            actor_id=admin.id,
+            action=f"action.{action.status.value}",
+            report_id=report_id,
+            meta={"kind": action.kind, "target": action.target},
+        )
     )
     await session.commit()
     # Integrate here: push to firewall/DNS/mail-gateway blocklist via a connector.
@@ -1293,8 +1318,9 @@ from slowapi.util import get_remote_address
 from app.api import auth, health, reports
 from app.config import get_settings
 
-structlog.configure(processors=[structlog.processors.TimeStamper(fmt="iso"),
-                                structlog.processors.JSONRenderer()])
+structlog.configure(
+    processors=[structlog.processors.TimeStamper(fmt="iso"), structlog.processors.JSONRenderer()]
+)
 
 s = get_settings()
 limiter = Limiter(key_func=get_remote_address, default_limits=["120/minute"])
@@ -1402,10 +1428,15 @@ from app.services.email_parser import parse_eml
 from tests.test_parser import EML
 
 
-@pytest.mark.parametrize("url", [
-    "http://127.0.0.1/admin", "http://169.254.169.254/latest/meta-data/",
-    "http://localhost:8000", "file:///etc/passwd",
-])
+@pytest.mark.parametrize(
+    "url",
+    [
+        "http://127.0.0.1/admin",
+        "http://169.254.169.254/latest/meta-data/",
+        "http://localhost:8000",
+        "file:///etc/passwd",
+    ],
+)
 def test_ssrf_blocked(url):
     with pytest.raises(UnsafeURL):
         assert_public_url(url)
